@@ -1,0 +1,23 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+
+# Secretos y entorno local
+.env
+.env.*
+!.env.example
+
+# Configuración local de Claude Code (permisos personales)
+.claude/settings.local.json
+
+# Editores / SO
+.idea/
+.vscode/
+.DS_Store
