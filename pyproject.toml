@@ -1,0 +1,36 @@
+[project]
+name = "tfg-mcp"
+version = "0.1.0"
+description = "Servidor MCP para comparar trabajos fin de grado alojados en GitHub"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Juan Reyes Barrios" }]
+requires-python = ">=3.11"
+dependencies = [
+    "mcp>=2,<3",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.15,<0.14"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
