@@ -1086,6 +1086,7 @@ name = "tfg-mcp"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "httpx2" },
     { name = "mcp" },
 ]
 
@@ -1097,7 +1098,10 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "mcp", specifier = ">=2,<3" }]
+requires-dist = [
+    { name = "httpx2", specifier = ">=2.18,<3" },
+    { name = "mcp", specifier = ">=2,<3" },
+]
 
 [package.metadata.requires-dev]
 dev = [
