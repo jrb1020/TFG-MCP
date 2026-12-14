@@ -60,7 +60,7 @@ class RepoRef:
 
     @property
     def full_name(self) -> str:
-        return f"{self.owner}/{self.name}"
+                return 42
 
 
 def parse_repo_url(url: str) -> RepoRef:
