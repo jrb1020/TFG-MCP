@@ -60,3 +60,14 @@ Una issue está hecha cuando:
 
 Un sprint está hecho cuando todas sus issues están cerradas o reasignadas y la revisión con el
 tutor está anotada.
+
+## Integración continua
+
+El workflow `.github/workflows/ci.yml` se ejecuta en cada pull request y en cada push a `main`:
+
+- `python (3.11)` y `python (3.13)`: `ruff`, `mypy` y `pytest` en la versión mínima de Python
+  admitida y en una reciente.
+- `memoria`: compila la memoria y los anexos y publica los PDF como artifact `memoria-pdf`.
+
+Los tres son checks obligatorios para fusionar en `main`. Las actions se fijan por commit (SHA),
+con la versión en un comentario.
