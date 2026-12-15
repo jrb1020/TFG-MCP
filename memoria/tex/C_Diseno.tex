@@ -6,6 +6,69 @@
 
 \section{Diseño arquitectónico}
 
+El servidor se organiza en tres capas, con dependencias en un solo sentido: de la interfaz hacia
+los datos (figura~\ref{fig:componentes}).
+
+\begin{itemize}
+\item \textbf{Interfaz MCP} (\texttt{server.py}). Registra las \emph{tools} con el SDK oficial de
+  MCP, define sus modelos de salida y convierte los errores conocidos en errores que el modelo
+  puede leer. No contiene lógica de negocio.
+\item \textbf{Lógica de comparación} (\texttt{metrics.py} y \texttt{comparison.py}, pendientes).
+  Calculará las métricas de un repositorio en una ventana temporal y su posición frente al corpus.
+\item \textbf{Acceso a datos}. \texttt{github.py} consulta la API REST de GitHub y convierte sus
+  errores en excepciones propias; \texttt{corpus.py} (pendiente) leerá las series precalculadas
+  del corpus.
+\end{itemize}
+
+Hoy la única \emph{tool}, \texttt{get\_repo\_summary}, usa directamente \texttt{github.py}, porque
+todavía no compara con el corpus.
+
+Las capas se conectan de forma directa, sin interfaces abstractas: con una sola fuente de datos en
+cada capa no aportan nada. Cuando la lógica necesite los mismos datos de dos fuentes, GitHub y el
+corpus, se introducirá una interfaz común. Para probar sin red, el cliente de GitHub admite un
+transporte HTTP simulado.
+
+Las decisiones de este diseño están en los ADR del repositorio (\texttt{docs/adr/}): el lenguaje
+(ADR-0001), el SDK y el transporte stdio (ADR-0002) y el corpus precalculado con comparación por
+ventanas temporales (ADR-0003, propuesta).
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    node distance=9mm and 4mm,
+    caja/.style={draw, rounded corners, align=center, minimum width=40mm, minimum height=12mm,
+      font=\small},
+    pendiente/.style={caja, dashed},
+    externo/.style={draw, align=center, minimum width=40mm, minimum height=10mm, font=\small,
+      fill=gray!15},
+    flecha/.style={-{Stealth}, thick},
+    flechap/.style={-{Stealth}, thick, dashed},
+    etiqueta/.style={font=\footnotesize},
+  ]
+  \node[externo] (cliente) {Claude Desktop\\(cliente MCP)};
+  \node[caja, below=of cliente] (server) {\textbf{Interfaz MCP}\\\texttt{server.py}};
+  \node[pendiente, below=of server] (logica)
+    {\textbf{Lógica de comparación}\\\texttt{metrics.py}\\\texttt{comparison.py}};
+  \node[caja, below left=of logica] (github) {\textbf{Acceso a GitHub}\\\texttt{github.py}};
+  \node[pendiente, below right=of logica] (corpus)
+    {\textbf{Acceso al corpus}\\\texttt{corpus.py}};
+  \node[externo, below=of github] (api) {API REST de GitHub};
+  \node[externo, dashed, below=of corpus] (datos) {Series del corpus\\(precalculadas)};
+
+  \draw[flecha] (cliente) -- node[right, etiqueta] {stdio (JSON-RPC)} (server);
+  \draw[flechap] (server) -- (logica);
+  \draw[flechap] (logica) -- (github);
+  \draw[flechap] (logica) -- (corpus);
+  \draw[flecha] (server.west) -| node[above, pos=0.25, etiqueta] {uso actual} (github.north);
+  \draw[flecha] (github) -- node[left, etiqueta] {HTTPS} (api);
+  \draw[flechap] (corpus) -- (datos);
+  \draw[flechap] (api) -- node[below, etiqueta] {precálculo} (datos);
+  \end{tikzpicture}
+  \caption{Componentes del servidor. Trazo continuo: implementado; discontinuo: pendiente
+    (HU-1).}
+  \label{fig:componentes}
+\end{figure}
+
 \section{Diseño procedimental}
 
 
