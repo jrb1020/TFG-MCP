@@ -1,1 +1,15 @@
 \capitulo{5}{Aspectos relevantes del desarrollo del proyecto}
+
+\section{Arquitectura}
+
+El servidor MCP se organiza en tres capas con dependencias en un solo sentido: una interfaz MCP que
+publica las \emph{tools} (\texttt{server.py}), una lógica de comparación que calculará las métricas
+por ventana temporal y la posición frente al corpus, y un acceso a datos que consulta la API de
+GitHub (\texttt{github.py}) y, más adelante, el corpus precalculado. El acceso a GitHub está
+separado del protocolo MCP, de modo que se puede probar sin red y reutilizar fuera del servidor.
+
+Las decisiones principales son tres: Python como único lenguaje, reimplementando las métricas del
+TFG previo~\cite{tfg-agil} en lugar de reutilizar su backend; el SDK oficial de MCP 2.x con
+transporte stdio, y un corpus precalculado con comparación por ventanas temporales, pendiente de
+validar. El diseño completo, con el diagrama de componentes y el recorrido de una llamada, está en
+el apartado «Diseño arquitectónico» del Anexo~C, y cada decisión, en su ADR del repositorio.
