@@ -6,6 +6,102 @@
 
 \section{Diseño arquitectónico}
 
+El servidor se organiza en tres capas, con dependencias en un solo sentido: de la interfaz hacia
+los datos (figura~\ref{fig:componentes}).
+
+\begin{itemize}
+\item \textbf{Interfaz MCP} (\texttt{server.py}). Registra las \emph{tools} con el SDK oficial de
+  MCP, define sus modelos de salida y convierte los errores conocidos en errores que el modelo
+  puede leer. No contiene lógica de negocio.
+\item \textbf{Lógica de comparación} (\texttt{metrics.py} y \texttt{comparison.py}, pendientes).
+  Calculará las métricas de un repositorio en una ventana temporal y su posición frente al corpus.
+\item \textbf{Acceso a datos}. \texttt{github.py} consulta la API REST de GitHub y convierte sus
+  errores en excepciones propias; \texttt{corpus.py} (pendiente) leerá las series precalculadas
+  del corpus.
+\end{itemize}
+
+Hoy la única \emph{tool}, \texttt{get\_repo\_summary}, usa directamente \texttt{github.py}, porque
+todavía no compara con el corpus.
+
+Las capas se conectan de forma directa, sin interfaces abstractas: con una sola fuente de datos en
+cada capa no aportan nada. Cuando la lógica necesite los mismos datos de dos fuentes, GitHub y el
+corpus, se introducirá una interfaz común. Para probar sin red, el cliente de GitHub admite un
+transporte HTTP simulado.
+
+Las decisiones de este diseño se recogen en los ADR de la carpeta \texttt{docs/adr} del
+repositorio: el lenguaje (ADR-0001), el SDK y el transporte stdio (ADR-0002) y el corpus
+precalculado con comparación por ventanas temporales (ADR-0003, propuesta).
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    node distance=9mm and 4mm,
+    caja/.style={draw, rounded corners, align=center, minimum width=38mm, minimum height=12mm,
+      font=\small},
+    pendiente/.style={caja, dashed},
+    externo/.style={draw, align=center, minimum width=38mm, minimum height=10mm, font=\small,
+      fill=gray!15},
+    flecha/.style={-{Stealth}, thick},
+    flechap/.style={-{Stealth}, thick, dashed},
+    etiqueta/.style={font=\footnotesize},
+  ]
+  \node[externo] (cliente) {Claude Desktop\\(cliente MCP)};
+  \node[caja, below=of cliente] (server) {\textbf{Interfaz MCP}\\\texttt{server.py}};
+  \node[pendiente, below=of server] (logica)
+    {\textbf{Lógica de comparación}\\\texttt{metrics.py}\\\texttt{comparison.py}};
+  \node[caja, below left=of logica] (github) {\textbf{Acceso a GitHub}\\\texttt{github.py}};
+  \node[pendiente, below right=of logica] (corpus)
+    {\textbf{Acceso al corpus}\\\texttt{corpus.py}};
+  \node[externo, below=of github] (api) {API REST de GitHub};
+  \node[externo, dashed, below=of corpus] (datos) {Series del corpus\\(precalculadas)};
+
+  \draw[flecha] (cliente) -- node[right, etiqueta] {stdio (JSON-RPC)} (server);
+  \draw[flechap] (server) -- (logica);
+  \draw[flechap] (logica) -- (github);
+  \draw[flechap] (logica) -- (corpus);
+  \draw[flecha] (server.west) -| node[above, pos=0.25, etiqueta] {uso actual} (github.north);
+  \draw[flecha] (github) -- node[left, etiqueta] {HTTPS} (api);
+  \draw[flechap] (corpus) -- (datos);
+  \draw[flechap] (api) -- node[below, etiqueta] {precálculo} (datos);
+  \end{tikzpicture}
+  \caption{Componentes del servidor. Trazo continuo: implementado; discontinuo: pendiente
+    (HU-1).}
+  \label{fig:componentes}
+\end{figure}
+
+\subsection{Recorrido de una llamada}
+
+Una llamada a \texttt{get\_repo\_summary} desde Claude Desktop sigue estos pasos:
+
+\begin{enumerate}
+\item \textbf{Arranque.} Claude Desktop lanza el servidor como proceso local
+  (\texttt{uv run tfg-mcp}) y se comunica con él por su entrada y salida estándar (stdio).
+\item \textbf{Inicialización.} El cliente envía \texttt{initialize}, y cliente y servidor acuerdan
+  la versión del protocolo y sus capacidades.
+\item \textbf{Descubrimiento.} El cliente pide \texttt{tools/list} y recibe la \emph{tool} con sus
+  esquemas de entrada y salida, que el SDK genera a partir de los tipos de la función y del modelo
+  \texttt{RepoSummary}.
+\item \textbf{Llamada.} El modelo decide usar la \emph{tool} y el cliente envía
+  \texttt{tools/call} con la URL. El SDK valida el argumento contra el esquema de entrada.
+\item \textbf{Ejecución.} \texttt{parse\_repo\_url} obtiene el propietario y el nombre, y
+  \texttt{GitHubClient.get\_repo} pide \texttt{GET /repos/\{owner\}/\{repo\}} y comprueba la
+  respuesta.
+\item \textbf{Respuesta.} \texttt{RepoSummary.from\_github} selecciona y valida los campos, y el
+  SDK devuelve el resultado estructurado (\texttt{structuredContent}) junto con su versión en
+  texto.
+\end{enumerate}
+
+Si algo falla, el resultado depende del tipo de error:
+
+\begin{itemize}
+\item \textbf{Errores previstos}: una URL no válida o un error de GitHub (repositorio inexistente
+  o privado, cuota agotada, fallo de red). Se convierten en \texttt{ToolError}: la llamada termina
+  marcada como error y el modelo lee el motivo, así que puede corregir la URL o explicárselo al
+  usuario.
+\item \textbf{Errores imprevistos}, es decir, fallos del propio servidor. El modelo solo recibe un
+  error genérico, y el detalle queda en el registro del servidor.
+\end{itemize}
+
 \section{Diseño procedimental}
 
 
