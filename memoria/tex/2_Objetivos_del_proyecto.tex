@@ -1,1 +1,43 @@
 \capitulo{2}{Objetivos del proyecto}
+
+\section{Objetivo general}
+
+Desarrollar un servidor MCP que permita a un LLM comparar un TFG en curso, a partir de la URL de su
+repositorio en GitHub, con los TFG ya defendidos de la lista de \emph{TFG Topics}, en el mismo
+momento de su desarrollo.
+
+\section{Objetivos específicos}
+
+\begin{enumerate}
+\item Calcular métricas del proceso de un repositorio (actividad, issues, pull requests, releases,
+  pruebas e integración continua) en una ventana temporal desde su inicio.
+\item Situar el repositorio frente al corpus: su posición en cada métrica entre los TFG
+  comparables en ese momento, indicando cuántos son.
+\item Dar acceso a la memoria y al README del repositorio, junto con una rúbrica versionada, para
+  que el LLM haga una valoración cualitativa que cite el texto en que se basa.
+\end{enumerate}
+
+\section{Objetivos técnicos}
+
+\begin{enumerate}
+\item Implementar el servidor con el SDK oficial de MCP y transporte stdio, con \emph{tools} de
+  entrada y salida tipadas.
+\item Respetar los límites de la API de GitHub: errores de cuota explícitos, uso de token y
+  precálculo del corpus.
+\item Del corpus, usar solo URL, fechas y métricas; no guardar nombres ni notas.
+\item Mantener la calidad del código con pruebas sin red, tipado estático estricto e integración
+  continua que impida integrar cambios con errores.
+\item Gestionar el proyecto con Scrum sobre GitHub y Zube: issues ligadas a historias de usuario,
+  una pull request por issue y revisión con el tutor al final de cada sprint.
+\end{enumerate}
+
+\section{Fuera de alcance}
+
+\begin{itemize}
+\item Poner notas o sustituir la evaluación del tutor o del tribunal.
+\item Repositorios privados o fuera de GitHub.
+\item TFG cuya memoria no está en el repositorio, para la valoración cualitativa.
+\item Actualizar el corpus de forma automática: se regenera a mano al incorporar convocatorias.
+\item Un servidor remoto para varios usuarios (Streamable HTTP y autenticación).
+\item Una interfaz gráfica propia: el cliente es un cliente MCP existente.
+\end{itemize}
