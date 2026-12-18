@@ -30,3 +30,17 @@ pull requests y releases) y evalúa reglas inspiradas en el \emph{Subway Map to 
 Practices}~\cite{subway-map}, comparando un repositorio con otros elegidos como ejemplo.
 \emph{TFG Topics}~\cite{tfg-topics} analiza los temas de las memorias de TFG alojadas en GitHub y
 mantiene una lista de TFG con su repositorio.
+
+\section{Propuesta}
+
+Este trabajo construye un servidor MCP que permite a un LLM comparar un TFG en curso, a partir de
+la URL de su repositorio en GitHub, con TFG ya defendidos de la lista de \emph{TFG Topics}. MCP
+(\emph{Model Context Protocol})~\cite{anthropic-mcp} es un protocolo abierto~\cite{mcp-spec} que
+define cómo una aplicación ofrece a un LLM herramientas (\emph{tools}) con entradas y salidas
+descritas. El usuario solo tiene que pegar la URL en un cliente compatible, como Claude Desktop.
+
+La propuesta puede ayudar con los dos problemas anteriores. Al estudiante le da una referencia
+externa: sitúa su repositorio frente a otros TFG en el mismo momento de su desarrollo, con métricas
+del proceso seguido y no solo del resultado. Al tutor y al tribunal les ofrece datos comparables
+entre TFG, que pueden tener en cuenta sin que sustituyan su criterio. Además de las métricas, el
+servidor da acceso a la memoria y al README para una valoración cualitativa.
